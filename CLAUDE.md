@@ -68,6 +68,10 @@ directly.
   (monochrome), which strips the reachable/unreachable color. `AppState.menuBarIcon` instead
   renders a `NSImage` with `isTemplate = false` to keep the dot in color (blue/red/black/gray
   depending on reachability + link type, see ADR-0009).
+- **`LinkDownAlert` / `WarningPanelController`** — floating non-activating warning panel, raised
+  when the link is down (`NWPath.status == .unsatisfied`) *and* the confirmed status is
+  `.unreachable`; closed only once reachability is confirmed again, and not re-raised for the same
+  outage after the user closes it (see ADR-0016).
 - **`ClockTick`** — a tiny separate `ObservableObject` that ticks `now` every second, deliberately
   kept *outside* `AppState`. Only the specific views that render elapsed time (the menu bar label,
   `MenuContent`'s `ElapsedTimeRow`) observe it. Do not move per-second ticking back into `AppState`
