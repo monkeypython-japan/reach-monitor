@@ -57,7 +57,7 @@ final class AppState: ObservableObject {
     private let notifications = NotificationManager()
     private let linkHistory = LinkHistoryLogger()
     private let warningPanel = WarningPanelController()
-    private var linkDownAlert = LinkDownAlert()
+    private var unreachableAlert = UnreachableAlert()
 
     init() {
         results = DefaultTargets.all.map {
@@ -85,11 +85,7 @@ final class AppState: ObservableObject {
                         frozenElapsedSeconds: max(0, Int(self.menuBarTimerFrozenElapsed ?? 0))
                     )
                 }
-                let wentDown = info.isDown && !self.link.isDown
                 self.link = info
-                // 次の定期チェックを待たずに到達不能を確定させる。
-                if wentDown { self.reachability.checkNow() }
-                self.updateLinkDownAlert()
             }
         }
     }
@@ -139,12 +135,11 @@ final class AppState: ObservableObject {
 
         let failed = results.filter { $0.reachable != true }.map(\.target)
         notifications.handle(status: status, failedTargets: failed)
-        updateLinkDownAlert()
+        updateWarningPanel(status: status)
     }
 
-    /// 手動再チェック中の `.checking` に影響されないよう、確定済みの状態で判定する。
-    private func updateLinkDownAlert() {
-        switch linkDownAlert.update(isLinkDown: link.isDown, status: lastConfirmedStatus) {
+    private func updateWarningPanel(status: ReachStatus) {
+        switch unreachableAlert.update(status: status) {
         case .show: warningPanel.show()
         case .hide: warningPanel.hide()
         case nil:   break
